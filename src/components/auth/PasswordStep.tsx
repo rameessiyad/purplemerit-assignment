@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, TriangleAlert } from "lucide-react";
 import { StepHeader } from "@/components/auth/StepHeader";
 import { authInput, authSubmit } from "@/components/auth/authStyles";
+import { isStrongPassword } from "@/lib/password";
 
 export type PasswordMode = "login" | "signup";
 
@@ -39,13 +40,16 @@ export function PasswordStep({ mode, email, onBack, onSubmit, onForgotPassword }
   const copy = COPY[mode];
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const valid = mode === "signup" ? isStrongPassword(password) : password.length >= copy.minLength;
+  const showError = mode === "signup" && touched && password.length > 0 && !valid;
 
   return (
     <form
       className="px-6 py-12 sm:px-12"
       onSubmit={(e) => {
         e.preventDefault();
-        if (password.length >= copy.minLength) onSubmit?.();
+        if (valid) onSubmit?.();
       }}
     >
       <StepHeader email={email} onBack={onBack} onEdit={onBack} />
@@ -67,7 +71,9 @@ export function PasswordStep({ mode, email, onBack, onSubmit, onForgotPassword }
           aria-describedby={mode === "signup" ? "password-hint" : undefined}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className={`${authInput} pr-12`}
+          onBlur={() => setTouched(true)}
+          aria-invalid={showError}
+          className={`${authInput} pr-12 ${showError ? "border-[#d92d20]! focus:border-[#d92d20]!" : ""}`}
         />
         <button
           type="button"
@@ -94,14 +100,25 @@ export function PasswordStep({ mode, email, onBack, onSubmit, onForgotPassword }
           </button>
         </div>
       ) : (
-        <p id="password-hint" className="mt-3 text-[12px] leading-4 text-[#6b6b72]">
-          Use 8+ characters with a mix of letters, numbers &amp; symbols.
-        </p>
+        showError ? (
+          <p
+            id="password-hint"
+            role="alert"
+            className="mt-3 flex items-start gap-1.5 text-[12px] leading-4 text-[#d12f2f]"
+          >
+            <TriangleAlert size={12} strokeWidth={1.5} className="mt-[2px] shrink-0" aria-hidden="true" />
+            Password must be 8+ characters and include a letter, a number, and a symbol.
+          </p>
+        ) : (
+          <p id="password-hint" className="mt-3 text-[12px] leading-4 text-[#6b6b72]">
+            Use 8+ characters with a mix of letters, numbers &amp; symbols.
+          </p>
+        )
       )}
 
       <button
         type="submit"
-        disabled={password.length < copy.minLength}
+        disabled={!valid}
         className={`${authSubmit} ${mode === "login" ? "mt-[26px]" : "mt-6"}`}
       >
         {copy.submit}

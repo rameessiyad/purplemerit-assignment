@@ -13,11 +13,13 @@ type CropStepProps = {
   src: string;
   onCancel: () => void;
   onSave: (croppedDataUrl: string) => void;
+  /** Called when the image can't be loaded or saved (e.g. offline). */
+  onFail: () => void;
 };
 
 const clamp = (v: number, lim: number) => Math.max(-lim, Math.min(lim, v));
 
-export function CropStep({ src, onCancel, onSave }: CropStepProps) {
+export function CropStep({ src, onCancel, onSave, onFail }: CropStepProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const drag = useRef<{ px: number; py: number; ox: number; oy: number } | null>(null);
@@ -51,6 +53,10 @@ export function CropStep({ src, onCancel, onSave }: CropStepProps) {
   const save = () => {
     const img = imgRef.current;
     if (!img || !natural) return;
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      onFail();
+      return;
+    }
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = OUTPUT_SIZE;
     const ctx = canvas.getContext("2d");
@@ -97,6 +103,7 @@ export function CropStep({ src, onCancel, onSave }: CropStepProps) {
           src={src}
           alt="Photo to crop"
           draggable={false}
+          onError={onFail}
           onLoad={(e) =>
             setNatural({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })
           }

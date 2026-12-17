@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef } from "react";
-import { Plus, User } from "lucide-react";
-import { authSubmitAccent } from "@/components/auth/authStyles";
+import { useRef, useState } from "react";
+import { Plus, TriangleAlert, User } from "lucide-react";
+import { authSubmitAccent, authSubmitBlocked } from "@/components/auth/authStyles";
 import type { Profile } from "@/lib/profileStore";
 
 type ProfileStepProps = {
@@ -14,10 +14,14 @@ type ProfileStepProps = {
 
 const field =
   "h-[54px] w-full rounded-[8px] border border-[#dcdcdf] bg-white px-4 text-[16px] text-[#2b2b33] outline-none transition-colors placeholder:text-[#777] focus:border-[#8a8a92]";
+const PHOTO_REQUIRED = "A profile photo is required";
+const PHOTO_INVALID = "This file is too large. Please use a PNG or JPG under 5MB.";
+const MAX_BYTES = 5 * 1024 * 1024;
 const label = "mb-1.5 block text-[13px] font-medium leading-4 text-[#555]";
 
 export function ProfileStep({ profile, onChange, onPickFile, onContinue }: ProfileStepProps) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const { firstName, lastName, username, avatar } = profile;
   const canContinue = [firstName, lastName, username].every((v) => v.trim().length > 0);
 
@@ -26,7 +30,9 @@ export function ProfileStep({ profile, onChange, onPickFile, onContinue }: Profi
       className="px-6 pb-12 pt-12 sm:px-10"
       onSubmit={(e) => {
         e.preventDefault();
-        if (canContinue) onContinue();
+        if (!canContinue) return;
+        if (!avatar) setPhotoError(PHOTO_REQUIRED);
+        else onContinue();
       }}
     >
       <h2
@@ -54,6 +60,12 @@ export function ProfileStep({ profile, onChange, onPickFile, onContinue }: Profi
               <User size={30} strokeWidth={2} className="text-[#8a8a8a]" aria-hidden="true" />
             )}
           </button>
+          {photoError && (
+            <span
+              className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#df4a52]"
+              aria-hidden="true"
+            />
+          )}
           {!avatar && (
             <span
               className="pointer-events-none absolute bottom-0 right-0 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[#2b2b33] text-white"
@@ -79,13 +91,28 @@ export function ProfileStep({ profile, onChange, onPickFile, onContinue }: Profi
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) onPickFile(file);
+            if (!file) return;
+            if (file.size > MAX_BYTES || !["image/png", "image/jpeg"].includes(file.type)) {
+              setPhotoError(PHOTO_INVALID);
+              return;
+            }
+            onPickFile(file);
             e.target.value = "";
           }}
         />
       </div>
 
-      <div className={`grid grid-cols-2 gap-3 ${avatar ? "mt-[23px]" : "mt-[25px]"}`}>
+      {photoError && (
+        <p
+          role="alert"
+          className="mt-6 flex items-center justify-center gap-[7px] text-[12px] leading-4 text-[#a32020]"
+        >
+          <TriangleAlert size={14} strokeWidth={1.5} className="shrink-0 text-[#d6393f]" aria-hidden="true" />
+          {photoError}
+        </p>
+      )}
+
+      <div className={`grid grid-cols-2 gap-3 ${avatar && !photoError ? "mt-[23px]" : "mt-[25px]"}`}>
         <div>
           <label htmlFor="first-name" className={label}>
             First Name
@@ -133,7 +160,12 @@ export function ProfileStep({ profile, onChange, onPickFile, onContinue }: Profi
         creators.app/{username || "username"}
       </p>
 
-      <button type="submit" disabled={!canContinue} className={`${authSubmitAccent} mt-6`}>
+      <button
+        type="submit"
+        disabled={!canContinue}
+        aria-disabled={photoError ? true : undefined}
+        className={`${photoError ? authSubmitBlocked : authSubmitAccent} mt-6`}
+      >
         Continue
       </button>
     </form>
