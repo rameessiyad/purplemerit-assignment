@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { EmailStep } from "@/components/auth/EmailStep";
 import { PasswordStep } from "@/components/auth/PasswordStep";
+import { isExistingAccount } from "@/lib/mockAccounts";
 
-type Step = "email" | "password";
+type Step = "email" | "login" | "signup";
 
 export function SignInModal({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState<Step>("email");
@@ -36,10 +37,10 @@ export function SignInModal({ onClose }: { onClose: () => void }) {
           <EmailStep
             email={email}
             onEmailChange={setEmail}
-            onContinue={() => setStep("password")}
+            onContinue={() => setStep(isExistingAccount(email) ? "login" : "signup")}
           />
         ) : (
-          <PasswordStep email={email} onBack={() => setStep("email")} />
+          <PasswordStep mode={step} email={email} onBack={() => setStep("email")} />
         )}
       </div>
     </div>
