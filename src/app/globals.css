@@ -16,3 +16,40 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
+
+/* Crop dialog zoom slider */
+.crop-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+.crop-slider:focus {
+  outline: none;
+}
+.crop-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: #e5e5ea;
+}
+.crop-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 9999px;
+  background: #d0d0d4;
+}
+.crop-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: #e5e5ea;
+}
+.crop-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 9999px;
+  background: #d0d0d4;
+}

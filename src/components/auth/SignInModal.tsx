@@ -1,18 +1,29 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CropStep } from "@/components/auth/CropStep";
 import { EmailStep } from "@/components/auth/EmailStep";
 import { OtpStep } from "@/components/auth/OtpStep";
 import { PasswordStep } from "@/components/auth/PasswordStep";
 import { PhoneStep } from "@/components/auth/PhoneStep";
+import { ProfileStep, type Profile } from "@/components/auth/ProfileStep";
 import { isExistingAccount } from "@/lib/mockAccounts";
 
-type Step = "email" | "phone" | "login" | "signup" | "otp";
+type Step = "email" | "phone" | "login" | "signup" | "otp" | "profile" | "crop";
+
+const NARROW_STEPS: Step[] = ["profile", "crop"];
 
 export function SignInModal({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [profile, setProfile] = useState<Profile>({
+    firstName: "",
+    lastName: "",
+    username: "",
+    avatar: null,
+  });
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -25,6 +36,12 @@ export function SignInModal({ onClose }: { onClose: () => void }) {
     };
   }, [onClose]);
 
+  const closeCrop = () => {
+    if (cropSrc) URL.revokeObjectURL(cropSrc);
+    setCropSrc(null);
+    setStep("profile");
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-white/80 p-4 backdrop-blur-[4px]"
@@ -34,7 +51,9 @@ export function SignInModal({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="signin-title"
-        className="my-auto w-full max-w-[560px] rounded-[24px] border border-[#ececec] bg-white shadow-[0_8px_32px_rgba(0,0,0,0.10)]"
+        className={`my-auto w-full rounded-[24px] border border-[#ececec] bg-white shadow-[0_8px_32px_rgba(0,0,0,0.10)] ${
+          NARROW_STEPS.includes(step) ? "max-w-[440px]" : "max-w-[560px]"
+        }`}
       >
         {step === "email" && (
           <EmailStep
@@ -53,9 +72,43 @@ export function SignInModal({ onClose }: { onClose: () => void }) {
           />
         )}
         {(step === "login" || step === "signup") && (
-          <PasswordStep mode={step} email={email} onBack={() => setStep("email")} />
+          <PasswordStep
+            mode={step}
+            email={email}
+            onBack={() => setStep("email")}
+            onSubmit={step === "signup" ? () => setStep("profile") : undefined}
+          />
         )}
-        {step === "otp" && <OtpStep phone={phone.trim()} onBack={() => setStep("phone")} />}
+        {step === "otp" && (
+          <OtpStep
+            phone={phone.trim()}
+            onBack={() => setStep("phone")}
+            onVerify={() => setStep("profile")}
+          />
+        )}
+        {step === "profile" && (
+          <ProfileStep
+            profile={profile}
+            onChange={(patch) => setProfile((p) => ({ ...p, ...patch }))}
+            onPickFile={(file) => {
+              setCropSrc(URL.createObjectURL(file));
+              setStep("crop");
+            }}
+            onContinue={() => {
+              // Next screen not provided yet.
+            }}
+          />
+        )}
+        {step === "crop" && cropSrc && (
+          <CropStep
+            src={cropSrc}
+            onCancel={closeCrop}
+            onSave={(dataUrl) => {
+              setProfile((p) => ({ ...p, avatar: dataUrl }));
+              closeCrop();
+            }}
+          />
+        )}
       </div>
     </div>
   );

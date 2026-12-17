@@ -13,9 +13,10 @@ const formatTime = (s: number) =>
 type OtpStepProps = {
   phone: string;
   onBack: () => void;
+  onVerify: () => void;
 };
 
-export function OtpStep({ phone, onBack }: OtpStepProps) {
+export function OtpStep({ phone, onBack, onVerify }: OtpStepProps) {
   const [digits, setDigits] = useState<string[]>(() => Array(LENGTH).fill(""));
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
@@ -55,6 +56,7 @@ export function OtpStep({ phone, onBack }: OtpStepProps) {
       className="px-6 py-12 sm:px-12"
       onSubmit={(e) => {
         e.preventDefault();
+        if (complete) onVerify();
       }}
     >
       <button

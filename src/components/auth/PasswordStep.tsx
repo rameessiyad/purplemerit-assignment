@@ -29,9 +29,11 @@ type PasswordStepProps = {
   mode: PasswordMode;
   email: string;
   onBack: () => void;
+  /** Called on submit. Omitted for login until the post-login screen exists. */
+  onSubmit?: () => void;
 };
 
-export function PasswordStep({ mode, email, onBack }: PasswordStepProps) {
+export function PasswordStep({ mode, email, onBack, onSubmit }: PasswordStepProps) {
   const copy = COPY[mode];
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
@@ -41,6 +43,7 @@ export function PasswordStep({ mode, email, onBack }: PasswordStepProps) {
       className="px-6 py-12 sm:px-12"
       onSubmit={(e) => {
         e.preventDefault();
+        if (password.length >= copy.minLength) onSubmit?.();
       }}
     >
       <button
