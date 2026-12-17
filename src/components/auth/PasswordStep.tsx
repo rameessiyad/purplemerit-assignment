@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
+import { StepHeader } from "@/components/auth/StepHeader";
 import { authInput, authSubmit } from "@/components/auth/authStyles";
 
 export type PasswordMode = "login" | "signup";
@@ -31,9 +32,10 @@ type PasswordStepProps = {
   onBack: () => void;
   /** Called on submit. Omitted for login until the post-login screen exists. */
   onSubmit?: () => void;
+  onForgotPassword?: () => void;
 };
 
-export function PasswordStep({ mode, email, onBack, onSubmit }: PasswordStepProps) {
+export function PasswordStep({ mode, email, onBack, onSubmit, onForgotPassword }: PasswordStepProps) {
   const copy = COPY[mode];
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
@@ -46,25 +48,7 @@ export function PasswordStep({ mode, email, onBack, onSubmit }: PasswordStepProp
         if (password.length >= copy.minLength) onSubmit?.();
       }}
     >
-      <button
-        type="button"
-        onClick={onBack}
-        aria-label="Back"
-        className="flex h-4 w-4 cursor-pointer items-center justify-center text-[#444] hover:text-black"
-      >
-        <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
-      </button>
-
-      <div className="mt-6 flex h-[54px] items-center justify-between rounded-[8px] bg-[#f0efec] px-4">
-        <span className="truncate text-[16px] text-[#2b2b33]">{email}</span>
-        <button
-          type="button"
-          onClick={onBack}
-          className="ml-3 cursor-pointer text-[15px] font-semibold text-[#111] hover:opacity-70"
-        >
-          Edit
-        </button>
-      </div>
+      <StepHeader email={email} onBack={onBack} onEdit={onBack} />
 
       <h2
         id="signin-title"
@@ -103,6 +87,7 @@ export function PasswordStep({ mode, email, onBack, onSubmit }: PasswordStepProp
         <div className="mt-2.5 flex justify-end">
           <button
             type="button"
+            onClick={onForgotPassword}
             className="cursor-pointer text-[15px] font-semibold leading-5 text-[#111] hover:opacity-70"
           >
             Forgot password?

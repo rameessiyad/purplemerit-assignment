@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 436" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5f5a82"/>
+      <stop offset=".38" stop-color="#a77f9d"/>
+      <stop offset=".6" stop-color="#e79a86"/>
+      <stop offset=".72" stop-color="#f3b58c"/>
+      <stop offset=".73" stop-color="#8a6a7c"/>
+      <stop offset="1" stop-color="#2f2b3d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd9a8" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffd9a8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="420" height="436" fill="url(#sky)"/>
+  <ellipse cx="300" cy="312" rx="150" ry="46" fill="url(#glow)"/>
+  <rect y="318" width="420" height="118" fill="#3a3347" opacity=".55"/>
+  <rect y="380" width="420" height="56" fill="#231f2c"/>
+</svg>

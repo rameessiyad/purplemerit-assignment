@@ -1,19 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { CropStep } from "@/components/auth/CropStep";
 import { EmailStep } from "@/components/auth/EmailStep";
 import { OtpStep } from "@/components/auth/OtpStep";
 import { PasswordStep } from "@/components/auth/PasswordStep";
 import { PhoneStep } from "@/components/auth/PhoneStep";
-import { ProfileStep, type Profile } from "@/components/auth/ProfileStep";
+import { RecoveryStep } from "@/components/auth/RecoveryStep";
+import { ProfileStep } from "@/components/auth/ProfileStep";
+import { saveProfile, type Profile } from "@/lib/profileStore";
 import { isExistingAccount } from "@/lib/mockAccounts";
 
-type Step = "email" | "phone" | "login" | "signup" | "otp" | "profile" | "crop";
+type Step = "email" | "phone" | "login" | "signup" | "otp" | "forgot" | "forgotSent" | "profile" | "crop";
 
 const NARROW_STEPS: Step[] = ["profile", "crop"];
 
 export function SignInModal({ onClose }: { onClose: () => void }) {
+  const router = useRouter();
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -77,6 +81,20 @@ export function SignInModal({ onClose }: { onClose: () => void }) {
             email={email}
             onBack={() => setStep("email")}
             onSubmit={step === "signup" ? () => setStep("profile") : undefined}
+            onForgotPassword={() => setStep("forgot")}
+          />
+        )}
+        {(step === "forgot" || step === "forgotSent") && (
+          <RecoveryStep
+            mode={step === "forgot" ? "request" : "sent"}
+            email={email}
+            onBack={() => setStep(step === "forgot" ? "login" : "forgot")}
+            onEdit={() => setStep("email")}
+            onSendLink={() => setStep("forgotSent")}
+            onBackToLogin={() => setStep("login")}
+            onResend={() => {
+              // No backend yet.
+            }}
           />
         )}
         {step === "otp" && (
@@ -95,7 +113,9 @@ export function SignInModal({ onClose }: { onClose: () => void }) {
               setStep("crop");
             }}
             onContinue={() => {
-              // Next screen not provided yet.
+              saveProfile(profile);
+              onClose();
+              router.push("/website");
             }}
           />
         )}

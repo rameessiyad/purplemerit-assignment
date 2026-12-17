@@ -2,14 +2,8 @@
 
 import { useRef } from "react";
 import { Plus, User } from "lucide-react";
-import { authSubmit } from "@/components/auth/authStyles";
-
-export type Profile = {
-  firstName: string;
-  lastName: string;
-  username: string;
-  avatar: string | null;
-};
+import { authSubmitAccent } from "@/components/auth/authStyles";
+import type { Profile } from "@/lib/profileStore";
 
 type ProfileStepProps = {
   profile: Profile;
@@ -45,26 +39,39 @@ export function ProfileStep({ profile, onChange, onPickFile, onContinue }: Profi
         This is how fans will see you.
       </p>
 
-      <div className="relative mx-auto mt-[22px] h-[90px] w-[90px]">
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          aria-label="Upload profile photo"
-          className="flex h-full w-full cursor-pointer items-center justify-center overflow-hidden rounded-full bg-[#d4d4d4]"
-        >
-          {avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatar} alt="Profile photo" className="h-full w-full object-cover" />
-          ) : (
-            <User size={30} strokeWidth={2} className="text-[#8a8a8a]" aria-hidden="true" />
+      <div className="mt-[22px] flex flex-col items-center">
+        <div className={`relative ${avatar ? "h-[85px] w-[85px]" : "h-[90px] w-[90px]"}`}>
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            aria-label={avatar ? "Replace profile photo" : "Upload profile photo"}
+            className="flex h-full w-full cursor-pointer items-center justify-center overflow-hidden rounded-full bg-[#d4d4d4]"
+          >
+            {avatar ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={avatar} alt="Profile photo" className="h-full w-full object-cover" />
+            ) : (
+              <User size={30} strokeWidth={2} className="text-[#8a8a8a]" aria-hidden="true" />
+            )}
+          </button>
+          {!avatar && (
+            <span
+              className="pointer-events-none absolute bottom-0 right-0 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[#2b2b33] text-white"
+              aria-hidden="true"
+            >
+              <Plus size={11} strokeWidth={3} />
+            </span>
           )}
-        </button>
-        <span
-          className="pointer-events-none absolute bottom-0 right-0 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[#2b2b33] text-white"
-          aria-hidden="true"
-        >
-          <Plus size={11} strokeWidth={3} />
-        </span>
+        </div>
+        {avatar && (
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="mt-3 cursor-pointer text-[13px] leading-4 text-[#555] underline underline-offset-2 hover:text-black"
+          >
+            Replace Photo
+          </button>
+        )}
         <input
           ref={fileRef}
           type="file"
@@ -78,7 +85,7 @@ export function ProfileStep({ profile, onChange, onPickFile, onContinue }: Profi
         />
       </div>
 
-      <div className="mt-[25px] grid grid-cols-2 gap-3">
+      <div className={`grid grid-cols-2 gap-3 ${avatar ? "mt-[23px]" : "mt-[25px]"}`}>
         <div>
           <label htmlFor="first-name" className={label}>
             First Name
@@ -126,7 +133,7 @@ export function ProfileStep({ profile, onChange, onPickFile, onContinue }: Profi
         creators.app/{username || "username"}
       </p>
 
-      <button type="submit" disabled={!canContinue} className={`${authSubmit} mt-6`}>
+      <button type="submit" disabled={!canContinue} className={`${authSubmitAccent} mt-6`}>
         Continue
       </button>
     </form>
