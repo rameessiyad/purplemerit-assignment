@@ -2,6 +2,8 @@
 
 import { Smartphone } from "lucide-react";
 import { AppleIcon, GoogleIcon } from "@/components/icons/BrandIcons";
+import { ChannelLabelRow } from "@/components/auth/ChannelLabelRow";
+import { WelcomeHeader } from "@/components/auth/WelcomeHeader";
 import { authInput, authSubmit } from "@/components/auth/authStyles";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -13,9 +15,10 @@ type EmailStepProps = {
   email: string;
   onEmailChange: (value: string) => void;
   onContinue: () => void;
+  onUseMobile: () => void;
 };
 
-export function EmailStep({ email, onEmailChange, onContinue }: EmailStepProps) {
+export function EmailStep({ email, onEmailChange, onContinue, onUseMobile }: EmailStepProps) {
   const canContinue = EMAIL_RE.test(email.trim());
 
   return (
@@ -27,39 +30,15 @@ export function EmailStep({ email, onEmailChange, onContinue }: EmailStepProps) 
           if (canContinue) onContinue();
         }}
       >
-        {/* Avatar placeholder (transparent checkerboard) */}
-        <div
-          className="mx-auto h-[72px] w-[72px] rounded-full bg-[#f4f4f4]"
-          style={{
-            backgroundImage:
-              "conic-gradient(#ebebeb 25%, transparent 0 50%, #ebebeb 0 75%, transparent 0)",
-            backgroundSize: "12px 12px",
-          }}
-          aria-hidden="true"
+        <WelcomeHeader />
+
+        <ChannelLabelRow
+          label="Email"
+          htmlFor="signin-email"
+          toggleLabel="Use Mobile Number"
+          toggleIcon={<Smartphone size={14} strokeWidth={1.75} aria-hidden="true" />}
+          onToggle={onUseMobile}
         />
-
-        <h2
-          id="signin-title"
-          className="mt-6 text-center text-[20px] font-semibold leading-7 tracking-[-0.02em] text-[#2b2b33]"
-        >
-          Welcome to Creators.app
-        </h2>
-        <p className="mt-[6px] text-center text-[14px] leading-5 text-[#666]">
-          Please sign in or sign up below.
-        </p>
-
-        <div className="mt-7 flex h-5 items-center justify-between text-[14px] leading-5">
-          <label htmlFor="signin-email" className="font-semibold text-[#2b2b33]">
-            Email
-          </label>
-          <button
-            type="button"
-            className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-[#5a5a63] hover:text-[#2b2b33]"
-          >
-            <Smartphone size={14} strokeWidth={1.75} aria-hidden="true" />
-            Use Mobile Number
-          </button>
-        </div>
 
         <input
           id="signin-email"
