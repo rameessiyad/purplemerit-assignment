@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/Button";
+import { NavbarActions } from "@/components/layout/NavbarActions";
 
 const navItems = [
   { label: "Nav 1", href: "#" },
@@ -27,12 +27,7 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-6">
-          <Link href="#" className="text-[14px] leading-none text-[#111] hover:opacity-70">
-            Sign In
-          </Link>
-          <Button variant="dark">Join as a Creator</Button>
-        </div>
+        <NavbarActions />
       </div>
     </header>
   );
