@@ -2,7 +2,9 @@
 
 import { useRef, useState } from "react";
 import { Plus, TriangleAlert, User } from "lucide-react";
-import { authSubmitAccent, authSubmitBlocked } from "@/components/auth/authStyles";
+import { FieldError } from "@/components/auth/FieldError";
+import { authSubmitAccent, authSubmitBlocked, authSubmitDark } from "@/components/auth/authStyles";
+import { isUsernameTaken, suggestUsernames } from "@/lib/mockAccounts";
 import type { Profile } from "@/lib/profileStore";
 
 type ProfileStepProps = {
@@ -22,6 +24,7 @@ const label = "mb-1.5 block text-[13px] font-medium leading-4 text-[#555]";
 export function ProfileStep({ profile, onChange, onPickFile, onContinue }: ProfileStepProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [usernameTaken, setUsernameTaken] = useState(false);
   const { firstName, lastName, username, avatar } = profile;
   const canContinue = [firstName, lastName, username].every((v) => v.trim().length > 0);
 
@@ -31,6 +34,10 @@ export function ProfileStep({ profile, onChange, onPickFile, onContinue }: Profi
       onSubmit={(e) => {
         e.preventDefault();
         if (!canContinue) return;
+        if (isUsernameTaken(username)) {
+          setUsernameTaken(true);
+          return;
+        }
         if (!avatar) setPhotoError(PHOTO_REQUIRED);
         else onContinue();
       }}
@@ -151,9 +158,34 @@ export function ProfileStep({ profile, onChange, onPickFile, onContinue }: Profi
           autoCapitalize="none"
           placeholder="Choose a username"
           value={username}
-          onChange={(e) => onChange({ username: e.target.value.replace(/\s/g, "") })}
-          className={field}
+          onChange={(e) => {
+            onChange({ username: e.target.value.replace(/\s/g, "") });
+            setUsernameTaken(false);
+          }}
+          aria-invalid={usernameTaken}
+          className={`${field} ${usernameTaken ? "border-[#d92d20]! focus:border-[#d92d20]!" : ""}`}
         />
+        {usernameTaken && (
+          <>
+            <FieldError className="mt-1.5">This username is already taken.</FieldError>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              <span className="text-[12px] leading-4 text-[#777]">Try:</span>
+              {suggestUsernames(firstName, lastName, username).map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => {
+                    onChange({ username: name });
+                    setUsernameTaken(false);
+                  }}
+                  className="h-[21px] cursor-pointer rounded-full bg-[#ececec] px-[9px] text-[12px] leading-none text-[#222] transition-colors hover:bg-[#e2e2e2]"
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       <p className="mt-6 truncate text-center text-[12px] leading-4 text-[#777]">
@@ -164,7 +196,7 @@ export function ProfileStep({ profile, onChange, onPickFile, onContinue }: Profi
         type="submit"
         disabled={!canContinue}
         aria-disabled={photoError ? true : undefined}
-        className={`${photoError ? authSubmitBlocked : authSubmitAccent} mt-6`}
+        className={`${photoError ? authSubmitBlocked : avatar ? authSubmitAccent : authSubmitDark} mt-6`}
       >
         Continue
       </button>

@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
+import { FieldError } from "@/components/auth/FieldError";
 import { authSubmit } from "@/components/auth/authStyles";
+import { MOCK_OTP } from "@/lib/mockAccounts";
 
 const LENGTH = 6;
 const RESEND_SECONDS = 30;
@@ -19,6 +21,7 @@ type OtpStepProps = {
 export function OtpStep({ phone, onBack, onVerify }: OtpStepProps) {
   const [digits, setDigits] = useState<string[]>(() => Array(LENGTH).fill(""));
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
+  const [error, setError] = useState(false);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
@@ -32,6 +35,7 @@ export function OtpStep({ phone, onBack, onVerify }: OtpStepProps) {
   const fill = (start: number, raw: string) => {
     const chars = raw.replace(/\D/g, "").slice(0, LENGTH - start).split("");
     if (chars.length === 0) return;
+    setError(false);
     setDigits((prev) => {
       const next = [...prev];
       chars.forEach((c, k) => (next[start + k] = c));
@@ -43,6 +47,7 @@ export function OtpStep({ phone, onBack, onVerify }: OtpStepProps) {
   const onKeyDown = (i: number, e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Backspace" && !digits[i]) {
       e.preventDefault();
+      setError(false);
       setDigits((prev) => prev.map((d, k) => (k === i - 1 ? "" : d)));
       focusAt(i - 1);
     } else if (e.key === "ArrowLeft") focusAt(i - 1);
@@ -56,7 +61,9 @@ export function OtpStep({ phone, onBack, onVerify }: OtpStepProps) {
       className="px-6 py-12 sm:px-12"
       onSubmit={(e) => {
         e.preventDefault();
-        if (complete) onVerify();
+        if (!complete) return;
+        if (digits.join("") === MOCK_OTP) onVerify();
+        else setError(true);
       }}
     >
       <button
@@ -91,10 +98,17 @@ export function OtpStep({ phone, onBack, onVerify }: OtpStepProps) {
             onChange={(e) => fill(i, e.target.value)}
             onKeyDown={(e) => onKeyDown(i, e)}
             onFocus={(e) => e.target.select()}
-            className="h-14 w-full max-w-14 rounded-[8px] border border-[#dcdcdf] bg-white text-center text-[20px] text-[#111] outline-none transition-colors focus:border-[#8a8a92]"
+            aria-invalid={error}
+            className={`h-14 w-full max-w-14 rounded-[8px] border bg-white text-center text-[20px] outline-none transition-colors ${
+              error
+                ? "border-[#d92d20] text-[#d12f2f]"
+                : "border-[#dcdcdf] text-[#111] focus:border-[#8a8a92]"
+            }`}
           />
         ))}
       </div>
+
+      {error && <FieldError className="mt-6">That code didn&apos;t match. Try again.</FieldError>}
 
       <p className="mt-6 text-center text-[12px] leading-4 text-[#666]">
         Didn&apos;t get a code?{" "}

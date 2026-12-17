@@ -71,7 +71,7 @@ export function SignInModal({ onClose }: { onClose: () => void }) {
         mode={step}
         email={email}
         onBack={() => setStep("email")}
-        onSubmit={step === "signup" ? () => setStep("profile") : undefined}
+        onSubmit={step === "signup" ? () => setStep("profile") : onClose}
         onForgotPassword={() => setStep("forgot")}
       />
     )}

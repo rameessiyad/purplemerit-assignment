@@ -10,3 +10,6 @@ export const authSubmitAccent =
 /** Continue button once the form was submitted with a blocking error. */
 export const authSubmitBlocked =
   "h-12 w-full cursor-not-allowed rounded-[8px] bg-[#8b8b95] text-[16px] font-medium text-white";
+
+export const authSubmitDark =
+  "h-12 w-full cursor-pointer rounded-[8px] bg-[#18181b] text-[16px] font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-[#e5e5e7] disabled:text-[#a5a5ab]";

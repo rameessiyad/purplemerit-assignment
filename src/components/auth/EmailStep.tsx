@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { Smartphone } from "lucide-react";
 import { AppleIcon, GoogleIcon } from "@/components/icons/BrandIcons";
+import { FieldError } from "@/components/auth/FieldError";
 import { ChannelLabelRow } from "@/components/auth/ChannelLabelRow";
 import { WelcomeHeader } from "@/components/auth/WelcomeHeader";
 import { authInput, authSubmit } from "@/components/auth/authStyles";
@@ -19,15 +21,17 @@ type EmailStepProps = {
 };
 
 export function EmailStep({ email, onEmailChange, onContinue, onUseMobile }: EmailStepProps) {
-  const canContinue = EMAIL_RE.test(email.trim());
+  const [error, setError] = useState(false);
 
   return (
     <>
       <form
+        noValidate
         className="px-6 pt-12 sm:px-12"
         onSubmit={(e) => {
           e.preventDefault();
-          if (canContinue) onContinue();
+          if (EMAIL_RE.test(email.trim())) onContinue();
+          else setError(true);
         }}
       >
         <WelcomeHeader />
@@ -47,11 +51,16 @@ export function EmailStep({ email, onEmailChange, onContinue, onUseMobile }: Ema
           autoComplete="email"
           placeholder="you@email.com"
           value={email}
-          onChange={(e) => onEmailChange(e.target.value)}
-          className={`${authInput} mt-[25px]`}
+          onChange={(e) => {
+            onEmailChange(e.target.value);
+            setError(false);
+          }}
+          aria-invalid={error}
+          className={`${authInput} mt-[25px] ${error ? "border-[#d92d20]! focus:border-[#d92d20]!" : ""}`}
         />
+        {error && <FieldError className="mt-6">Please enter a valid email address.</FieldError>}
 
-        <button type="submit" disabled={!canContinue} className={`${authSubmit} mt-6`}>
+        <button type="submit" disabled={email.trim() === ""} className={`${authSubmit} mt-6`}>
           Continue with Email
         </button>
       </form>

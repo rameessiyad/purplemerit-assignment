@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff, TriangleAlert } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
+import { FieldError } from "@/components/auth/FieldError";
 import { StepHeader } from "@/components/auth/StepHeader";
 import { authInput, authSubmit } from "@/components/auth/authStyles";
+import { MOCK_PASSWORD } from "@/lib/mockAccounts";
 import { isStrongPassword } from "@/lib/password";
 
 export type PasswordMode = "login" | "signup";
@@ -15,7 +17,6 @@ const COPY = {
     placeholder: "Enter your password",
     submit: "Log In",
     autoComplete: "current-password",
-    minLength: 1,
   },
   signup: {
     heading: "Create a password",
@@ -23,15 +24,16 @@ const COPY = {
     placeholder: "Create a password",
     submit: "Create Account",
     autoComplete: "new-password",
-    minLength: 8,
   },
 } as const;
+
+const INVALID_INPUT = "border-[#d92d20]! focus:border-[#d92d20]!";
 
 type PasswordStepProps = {
   mode: PasswordMode;
   email: string;
   onBack: () => void;
-  /** Called on submit. Omitted for login until the post-login screen exists. */
+  /** Called after a successful submit. */
   onSubmit?: () => void;
   onForgotPassword?: () => void;
 };
@@ -41,23 +43,28 @@ export function PasswordStep({ mode, email, onBack, onSubmit, onForgotPassword }
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
   const [touched, setTouched] = useState(false);
-  const valid = mode === "signup" ? isStrongPassword(password) : password.length >= copy.minLength;
-  const showError = mode === "signup" && touched && password.length > 0 && !valid;
+  const [loginError, setLoginError] = useState(false);
+
+  const valid = mode === "signup" ? isStrongPassword(password) : password.length >= 1;
+  const weakError = mode === "signup" && touched && password.length > 0 && !valid;
+  const invalid = weakError || loginError;
 
   return (
     <form
       className="px-6 py-12 sm:px-12"
       onSubmit={(e) => {
         e.preventDefault();
-        if (valid) onSubmit?.();
+        if (!valid) return;
+        if (mode === "login" && password !== MOCK_PASSWORD) {
+          setLoginError(true);
+          return;
+        }
+        onSubmit?.();
       }}
     >
       <StepHeader email={email} onBack={onBack} onEdit={onBack} />
 
-      <h2
-        id="signin-title"
-        className="mt-[26px] text-[16px] font-medium leading-6 text-[#2b2b33]"
-      >
+      <h2 id="signin-title" className="mt-[26px] text-[16px] font-medium leading-6 text-[#2b2b33]">
         {copy.heading}
       </h2>
       <p className="mt-[9px] text-[15px] leading-5 text-[#666]">{copy.subtitle}</p>
@@ -69,11 +76,14 @@ export function PasswordStep({ mode, email, onBack, onSubmit, onForgotPassword }
           placeholder={copy.placeholder}
           aria-label="Password"
           aria-describedby={mode === "signup" ? "password-hint" : undefined}
+          aria-invalid={invalid}
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            setLoginError(false);
+          }}
           onBlur={() => setTouched(true)}
-          aria-invalid={showError}
-          className={`${authInput} pr-12 ${showError ? "border-[#d92d20]! focus:border-[#d92d20]!" : ""}`}
+          className={`${authInput} pr-12 ${invalid ? INVALID_INPUT : ""}`}
         />
         <button
           type="button"
@@ -90,30 +100,28 @@ export function PasswordStep({ mode, email, onBack, onSubmit, onForgotPassword }
       </div>
 
       {mode === "login" ? (
-        <div className="mt-2.5 flex justify-end">
-          <button
-            type="button"
-            onClick={onForgotPassword}
-            className="cursor-pointer text-[15px] font-semibold leading-5 text-[#111] hover:opacity-70"
-          >
-            Forgot password?
-          </button>
-        </div>
+        <>
+          {loginError && (
+            <FieldError className="mt-2">Incorrect password. Try again or reset it.</FieldError>
+          )}
+          <div className="mt-2.5 flex justify-end">
+            <button
+              type="button"
+              onClick={onForgotPassword}
+              className="cursor-pointer text-[15px] font-semibold leading-5 text-[#111] hover:opacity-70"
+            >
+              Forgot password?
+            </button>
+          </div>
+        </>
+      ) : weakError ? (
+        <FieldError id="password-hint" className="mt-3 sm:whitespace-nowrap">
+          Password must be 8+ characters and include a letter, a number, and a symbol.
+        </FieldError>
       ) : (
-        showError ? (
-          <p
-            id="password-hint"
-            role="alert"
-            className="mt-3 flex items-start gap-1.5 text-[12px] leading-4 text-[#d12f2f]"
-          >
-            <TriangleAlert size={12} strokeWidth={1.5} className="mt-[2px] shrink-0" aria-hidden="true" />
-            Password must be 8+ characters and include a letter, a number, and a symbol.
-          </p>
-        ) : (
-          <p id="password-hint" className="mt-3 text-[12px] leading-4 text-[#6b6b72]">
-            Use 8+ characters with a mix of letters, numbers &amp; symbols.
-          </p>
-        )
+        <p id="password-hint" className="mt-3 text-[12px] leading-4 text-[#6b6b72]">
+          Use 8+ characters with a mix of letters, numbers &amp; symbols.
+        </p>
       )}
 
       <button
