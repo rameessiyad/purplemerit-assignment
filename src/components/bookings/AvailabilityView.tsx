@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -201,6 +201,18 @@ function BarterCard() {
   );
 }
 
+function SavedToast() {
+  return (
+    <div
+      role="status"
+      className="fixed bottom-[30px] left-1/2 z-20 flex h-[41px] max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-[10px] bg-[#2d9b62] pl-[18px] pr-4 text-[14px] font-medium text-white shadow-[0_8px_24px_rgba(0,0,0,0.15)]"
+    >
+      <Check size={16} strokeWidth={2} />
+      Availability saved · Your booked calls stay as they are
+    </div>
+  );
+}
+
 function BookingLinkBar() {
   return (
     <div className="fixed bottom-6 right-4 z-10 flex h-[52px] items-center gap-3 rounded-full border border-[#e4e4e7] bg-white py-2 pl-4 pr-2 shadow-[0_8px_24px_rgba(0,0,0,0.12)] sm:right-8">
@@ -229,6 +241,22 @@ function BookingLinkBar() {
 export function AvailabilityView() {
   const [days, setDays] = useState(initialDays);
   const [dirty, setDirty] = useState(false);
+  const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
+
+  // No backend: "saving" is simulated, and the toast clears itself after a few seconds.
+  useEffect(() => {
+    if (status === "idle") return;
+    const t = setTimeout(
+      () => setStatus(status === "saving" ? "saved" : "idle"),
+      status === "saving" ? 900 : 3500,
+    );
+    return () => clearTimeout(t);
+  }, [status]);
+
+  const save = () => {
+    setDirty(false);
+    setStatus("saving");
+  };
 
   const toggle = (i: number) => {
     setDays((d) => d.map((x, idx) => (idx === i ? { ...x, enabled: !x.enabled } : x)));
@@ -261,9 +289,14 @@ export function AvailabilityView() {
           <button
             type="button"
             disabled={!dirty}
-            className="h-[38px] rounded-[10px] bg-[#ececee] px-[22px] text-[15px] font-medium text-[#a1a1aa] enabled:cursor-pointer enabled:bg-[#18181b] enabled:text-white"
+            onClick={save}
+            className={`h-[38px] rounded-[10px] px-[22px] text-[15px] font-medium enabled:cursor-pointer ${
+              status === "saving"
+                ? "bg-[#2d2d3a] text-white"
+                : "bg-[#ececee] text-[#a1a1aa] enabled:bg-[#18181b] enabled:text-white"
+            }`}
           >
-            Save availability
+            {status === "saving" ? "Saving…" : "Save availability"}
           </button>
         </div>
       </div>
@@ -277,7 +310,7 @@ export function AvailabilityView() {
         </div>
       </div>
 
-      <BookingLinkBar />
+      {status === "saved" ? <SavedToast /> : <BookingLinkBar />}
     </div>
   );
 }
