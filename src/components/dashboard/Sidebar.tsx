@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useNavigationGuard } from "./NavigationGuard";
 import {
   BookOpen,
   CalendarDays,
@@ -52,6 +53,7 @@ const itemClass =
 
 function NavItem({ item, active }: { item: Item; active: boolean }) {
   const Icon = item.icon;
+  const guard = useNavigationGuard();
   const cls = `${itemClass} ${
     active ? "border-[#e2e2e6] bg-white" : "border-transparent hover:bg-white/60"
   }`;
@@ -68,7 +70,11 @@ function NavItem({ item, active }: { item: Item; active: boolean }) {
   );
   // Only Bookings has a screen so far; the other entries are inert.
   return item.href ? (
-    <Link href={item.href} className={cls} aria-current={active ? "page" : undefined}>
+    <Link
+      href={item.href}
+      onClick={(e) => guard.intercept(e, item.href!)}
+      className={cls}
+      aria-current={active ? "page" : undefined}>
       {content}
     </Link>
   ) : (

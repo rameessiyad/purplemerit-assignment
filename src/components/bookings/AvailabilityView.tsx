@@ -1,9 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Toast } from "@/components/ui/Toast";
-import { ArrowLeft, ArrowUpRight, Check, ChevronDown, Globe, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  CircleDollarSign,
+  Globe,
+  X,
+} from "lucide-react";
+import { useNavigationGuard, useUnsavedChangesGuard } from "@/components/dashboard/NavigationGuard";
 import {
   MONTHS_SHORT,
   entryRange,
@@ -14,6 +25,7 @@ import {
   type UnavailableEntry,
 } from "@/lib/availability";
 import { AddUnavailableDialog } from "./AddUnavailableDialog";
+import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
 import { WeeklyHours } from "./WeeklyHours";
 
 const card = "rounded-[16px] border border-[#e4e4e7] bg-white";
@@ -158,6 +170,13 @@ export function AvailabilityView() {
   const [entries, setEntries] = useState<UnavailableEntry[]>(initialEntries);
   const [addingDays, setAddingDays] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [tab, setTab] = useState<"availability" | "pricing">("availability");
+  // What the unsaved-changes dialog is guarding: leaving the page, or switching to Pricing.
+  const [pending, setPending] = useState<{ kind: "leave"; href: string } | { kind: "tab" } | null>(null);
+  const [savedSnapshot, setSavedSnapshot] = useState({ days: initialDays, entries: initialEntries });
+  const router = useRouter();
+  const nav = useNavigationGuard();
+  useUnsavedChangesGuard(dirty, (href) => setPending({ kind: "leave", href }));
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
 
   // No backend: "saving" is simulated, and the toast clears itself after a few seconds.
@@ -170,10 +189,20 @@ export function AvailabilityView() {
     return () => clearTimeout(t);
   }, [status]);
 
-  const save = () => {
+  const commit = () => {
+    setSavedSnapshot({ days, entries });
     setDirty(false);
+  };
+  const save = () => {
+    commit();
     setStatus("saving");
   };
+  const discard = () => {
+    setDays(savedSnapshot.days);
+    setEntries(savedSnapshot.entries);
+    setDirty(false);
+  };
+  const openPricing = () => (dirty ? setPending({ kind: "tab" }) : setTab("pricing"));
 
   const edit = (fn: (d: typeof days) => typeof days) => {
     setDays(fn);
@@ -208,14 +237,17 @@ export function AvailabilityView() {
 
   return (
     <div className="px-5 pb-28 pt-8 sm:pl-[34px] sm:pr-10">
-      <Link href="/bookings" className="inline-flex items-center gap-2 text-[14px] text-[#2b2b33]">
+      <Link
+        href="/bookings"
+        onClick={(e) => nav.intercept(e, "/bookings")}
+        className="inline-flex items-center gap-2 text-[14px] text-[#2b2b33]">
         <ArrowLeft size={14} />
         Bookings
       </Link>
 
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Availability</h1>
+          <h1 className="text-[28px] font-semibold leading-[34px] tracking-[-0.02em]">Availability &amp; pricing</h1>
           <p className="mt-2 text-[15px] text-[#666]">
             Set when people can book you, and what your calls cost.
           </p>
@@ -244,7 +276,38 @@ export function AvailabilityView() {
         </div>
       </div>
 
-      <div className="mt-[22px] grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_359px]">
+      <div
+        role="tablist"
+        className="mt-[26px] inline-flex rounded-[12px] border border-[#e4e4e7] bg-white p-1"
+      >
+        {(
+          [
+            ["availability", "Availability", CalendarDays],
+            ["pricing", "Pricing", CircleDollarSign],
+          ] as const
+        ).map(([id, label, Icon]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => (id === "pricing" ? openPricing() : setTab(id))}
+            className={`flex h-[36px] cursor-pointer items-center gap-2 rounded-[8px] px-4 text-[15px] font-medium ${
+              tab === id ? "bg-[#18181b] text-white" : "text-[#52525b] hover:text-[#18181b]"
+            }`}
+          >
+            <Icon size={14} strokeWidth={1.6} />
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "pricing" ? (
+        <p className="mt-[25px] rounded-[16px] border border-dashed border-[#d4d4d8] p-10 text-center text-[14px] text-[#71717a]">
+          The Pricing tab has no design yet.
+        </p>
+      ) : (
+      <div className="mt-[25px] grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_359px]">
         <WeeklyHours days={days} onToggle={toggle} onAddRange={addRange} onCopy={copyHours} />
         <div className="flex flex-col gap-4">
           <UnavailableDays
@@ -259,6 +322,39 @@ export function AvailabilityView() {
           <BarterCard />
         </div>
       </div>
+      )}
+
+      {pending?.kind === "leave" && (
+        <UnsavedChangesDialog
+          body="You changed your weekly hours. If you leave now, these changes won’t be saved."
+          saveLabel="Save and leave"
+          stayLabel="Keep editing"
+          onStay={() => setPending(null)}
+          onDiscard={() => router.push(pending.href)}
+          onSave={() => {
+            commit();
+            router.push(pending.href);
+          }}
+        />
+      )}
+      {pending?.kind === "tab" && (
+        <UnsavedChangesDialog
+          body="You changed your weekly hours. Save them before you switch to Pricing, or they’ll be lost."
+          saveLabel="Save availability"
+          stayLabel="Stay on Availability"
+          onStay={() => setPending(null)}
+          onDiscard={() => {
+            discard();
+            setPending(null);
+            setTab("pricing");
+          }}
+          onSave={() => {
+            save();
+            setPending(null);
+            setTab("pricing");
+          }}
+        />
+      )}
 
       {addingDays && (
         <AddUnavailableDialog
