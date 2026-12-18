@@ -3,116 +3,30 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Toast } from "@/components/ui/Toast";
+import { ArrowLeft, ArrowUpRight, Check, ChevronDown, Globe, X } from "lucide-react";
 import {
-  ArrowLeft,
-  ArrowUpRight,
-  Check,
-  ChevronDown,
-  Globe,
-  Plus,
-  Shield,
-  X,
-} from "lucide-react";
-
-type Day = { name: string; enabled: boolean; ranges: string[] };
-
-const initialDays: Day[] = [
-  { name: "Monday", enabled: true, ranges: ["10:00 AM – 1:00 PM", "3:00 – 6:00 PM"] },
-  { name: "Tuesday", enabled: true, ranges: ["10:00 AM – 1:00 PM", "2:00 – 6:00 PM"] },
-  { name: "Wednesday", enabled: true, ranges: ["10:00 AM – 6:00 PM"] },
-  { name: "Thursday", enabled: true, ranges: ["11:00 AM – 1:00 PM", "2:00 – 6:00 PM"] },
-  { name: "Friday", enabled: true, ranges: ["10:00 AM – 4:00 PM"] },
-  { name: "Saturday", enabled: true, ranges: ["11:00 AM – 2:00 PM"] },
-  { name: "Sunday", enabled: false, ranges: [] },
-];
+  MONTHS_SHORT,
+  entryRange,
+  initialDays,
+  initialEntries,
+  startOfDay,
+  type Range,
+  type UnavailableEntry,
+} from "@/lib/availability";
+import { AddUnavailableDialog } from "./AddUnavailableDialog";
+import { WeeklyHours } from "./WeeklyHours";
 
 const card = "rounded-[16px] border border-[#e4e4e7] bg-white";
-const chip =
-  "inline-flex h-[33px] items-center rounded-[8px] border border-[#d4d4d8] bg-white px-[15px] text-[14px] text-[#18181b]";
 
-function Checkbox({ checked, onChange, label }: { checked: boolean; onChange: () => void; label: string }) {
-  return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={onChange}
-      className={`flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border ${
-        checked ? "border-[#18181b] bg-[#18181b] text-white" : "border-[#d4d4d8] bg-white"
-      }`}
-    >
-      {checked && <Check size={14} strokeWidth={2.5} />}
-    </button>
-  );
-}
-
-function WeeklyHours({ days, onToggle }: { days: Day[]; onToggle: (i: number) => void }) {
-  return (
-    <section className={`${card} p-[25px]`}>
-      <h2 className="text-[18px] font-semibold leading-[22px] tracking-[-0.01em]">Weekly hours</h2>
-      <p className="mt-3 max-w-[820px] text-[14px] leading-[18px] text-[#666]">
-        Set when you’re free. Fans and brands book from these hours — you approve every request.
-        Brand calls follow your AI agent’s hours while it’s on.
-      </p>
-
-      <ul className="mt-[22px]">
-        {days.map((day, i) => (
-          <li
-            key={day.name}
-            className={`flex flex-wrap items-center gap-y-2 border-b border-[#e8e8ea] py-[12px] ${
-              i === 0 ? "border-t-0" : ""
-            }`}
-          >
-            <div className="flex w-[152px] shrink-0 items-center gap-4">
-              <Checkbox checked={day.enabled} onChange={() => onToggle(i)} label={day.name} />
-              <span
-                className={`text-[15px] ${day.enabled ? "font-semibold text-[#18181b]" : "text-[#8e8e96]"}`}
-              >
-                {day.name}
-              </span>
-            </div>
-            <div className="flex min-w-0 flex-1 items-center gap-2">
-              {day.enabled ? (
-                <>
-                  {day.ranges.map((r) => (
-                    <button key={r} type="button" className={`${chip} cursor-pointer whitespace-nowrap`}>
-                      {r}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    aria-label={`Add hours for ${day.name}`}
-                    className="flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[8px] border border-[#d4d4d8] bg-white"
-                  >
-                    <Plus size={14} />
-                  </button>
-                </>
-              ) : (
-                <span className="text-[14px] text-[#8e8e96]">Unavailable</span>
-              )}
-            </div>
-            <button type="button" className="cursor-pointer text-[14px] text-[#8e8e96]">
-              Copy
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-[22px] flex items-start gap-3 rounded-[10px] bg-[#f4f4f6] px-4 py-3">
-        <Shield size={14} strokeWidth={1.6} className="mt-[2px] shrink-0 text-[#52525b]" />
-        <p className="text-[13px] leading-[18px] text-[#3f3f46]">
-          Changes to your hours only apply to new bookings — calls already booked won’t change.
-          Every request needs your approval, and unanswered requests expire after 48h or 2h before
-          the call.
-        </p>
-      </div>
-    </section>
-  );
-}
-
-function UnavailableDays() {
-  const [entries, setEntries] = useState([{ id: 1, month: "Oct", range: "15–18", title: "Travelling" }]);
+function UnavailableDays({
+  entries,
+  onAdd,
+  onRemove,
+}: {
+  entries: UnavailableEntry[];
+  onAdd: () => void;
+  onRemove: (id: number) => void;
+}) {
   return (
     <section className={`${card} p-[21px]`}>
       <h2 className="text-[16px] font-semibold leading-[20px]">Unavailable days</h2>
@@ -122,17 +36,19 @@ function UnavailableDays() {
       {entries.map((e) => (
         <div key={e.id} className="mt-4 flex h-[54px] items-center gap-3 rounded-[10px] bg-[#f4f4f6] px-[14px]">
           <div className="text-center">
-            <p className="text-[10px] uppercase leading-[12px] text-[#71717a]">{e.month}</p>
-            <p className="text-[17px] font-semibold leading-[20px]">{e.range}</p>
+            <p className="text-[10px] uppercase leading-[12px] text-[#71717a]">
+              {MONTHS_SHORT[e.start.getMonth()]}
+            </p>
+            <p className="text-[17px] font-semibold leading-[20px]">{entryRange(e)}</p>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-semibold leading-[17px]">{e.title}</p>
+            <p className="truncate text-[14px] font-semibold leading-[17px]">{e.title}</p>
             <p className="text-[13px] leading-[17px] text-[#666]">Unavailable all day</p>
           </div>
           <button
             type="button"
             aria-label="Remove"
-            onClick={() => setEntries((l) => l.filter((x) => x.id !== e.id))}
+            onClick={() => onRemove(e.id)}
             className="cursor-pointer text-[#71717a]"
           >
             <X size={16} />
@@ -141,6 +57,7 @@ function UnavailableDays() {
       ))}
       <button
         type="button"
+        onClick={onAdd}
         className="mt-3 flex h-[34px] w-full cursor-pointer items-center justify-center rounded-[8px] border border-[#e4e4e7] text-[14px] font-medium"
       >
         Add unavailable days
@@ -238,6 +155,8 @@ function BookingLinkBar() {
 
 export function AvailabilityView() {
   const [days, setDays] = useState(initialDays);
+  const [entries, setEntries] = useState<UnavailableEntry[]>(initialEntries);
+  const [addingDays, setAddingDays] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
 
@@ -256,8 +175,34 @@ export function AvailabilityView() {
     setStatus("saving");
   };
 
-  const toggle = (i: number) => {
-    setDays((d) => d.map((x, idx) => (idx === i ? { ...x, enabled: !x.enabled } : x)));
+  const edit = (fn: (d: typeof days) => typeof days) => {
+    setDays(fn);
+    setDirty(true);
+  };
+  const toggle = (i: number) =>
+    edit((d) => d.map((x, idx) => (idx === i ? { ...x, enabled: !x.enabled } : x)));
+  const addRange = (i: number, r: Range) =>
+    edit((d) =>
+      d.map((x, idx) =>
+        idx === i ? { ...x, ranges: [...x.ranges, r].sort((a, b) => a.s - b.s) } : x,
+      ),
+    );
+  // Copying replaces the target days' hours and switches them on.
+  const copyHours = (from: number, targets: number[]) =>
+    edit((d) =>
+      d.map((x, idx) =>
+        targets.includes(idx)
+          ? { ...x, enabled: true, ranges: d[from].ranges.map((r) => ({ ...r })) }
+          : x,
+      ),
+    );
+  const addEntry = (start: Date, end: Date, note: string) => {
+    setEntries((l) =>
+      [...l, { id: Date.now(), start: startOfDay(start), end: startOfDay(end), title: note || "Unavailable" }].sort(
+        (a, b) => a.start.getTime() - b.start.getTime(),
+      ),
+    );
+    setAddingDays(false);
     setDirty(true);
   };
 
@@ -300,14 +245,28 @@ export function AvailabilityView() {
       </div>
 
       <div className="mt-[22px] grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_359px]">
-        <WeeklyHours days={days} onToggle={toggle} />
+        <WeeklyHours days={days} onToggle={toggle} onAddRange={addRange} onCopy={copyHours} />
         <div className="flex flex-col gap-4">
-          <UnavailableDays />
+          <UnavailableDays
+            entries={entries}
+            onAdd={() => setAddingDays(true)}
+            onRemove={(id) => {
+              setEntries((l) => l.filter((e) => e.id !== id));
+              setDirty(true);
+            }}
+          />
           <BookingRules />
           <BarterCard />
         </div>
       </div>
 
+      {addingDays && (
+        <AddUnavailableDialog
+          entries={entries}
+          onCancel={() => setAddingDays(false)}
+          onAdd={addEntry}
+        />
+      )}
       {status === "saved" ? <SavedToast /> : <BookingLinkBar />}
     </div>
   );
