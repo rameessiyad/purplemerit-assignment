@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { CallNotification } from "@/components/dashboard/CallNotification";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -5,6 +7,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <div className="flex min-h-screen bg-white text-[#18181b]">
       <Sidebar />
       <main className="min-w-0 flex-1">{children}</main>
+      <Suspense>
+        <CallNotification />
+      </Suspense>
     </div>
   );
 }
