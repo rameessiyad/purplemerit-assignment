@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Toast } from "@/components/ui/Toast";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -203,13 +204,10 @@ function BarterCard() {
 
 function SavedToast() {
   return (
-    <div
-      role="status"
-      className="fixed bottom-[30px] left-1/2 z-20 flex h-[41px] max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-[10px] bg-[#2d9b62] pl-[18px] pr-4 text-[14px] font-medium text-white shadow-[0_8px_24px_rgba(0,0,0,0.15)]"
-    >
+    <Toast>
       <Check size={16} strokeWidth={2} />
       Availability saved · Your booked calls stay as they are
-    </div>
+    </Toast>
   );
 }
 

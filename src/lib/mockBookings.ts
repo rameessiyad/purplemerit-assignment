@@ -19,7 +19,13 @@ export type BookingRequest = {
   name: string;
   kind: CallKind;
   duration: string;
-  detail: string;
+  handle: string;
+  history: string;
+  fanSince: string;
+  /** Short quote shown on the card. */
+  preview: string;
+  /** Full message shown in the details drawer. */
+  message: string;
   price: string;
   respondIn: string;
   when: string;
@@ -31,7 +37,12 @@ export const requests: BookingRequest[] = [
     name: "Priya Sharma",
     kind: "video",
     duration: "30 min",
-    detail: "@priya.wellness · First-time booking",
+    handle: "@priya.wellness",
+    history: "First-time booking",
+    fanSince: "Aug 2026",
+    preview: "Excited to chat about my wellness routine — first time booking!",
+    message:
+      "Excited to chat about my wellness routine — first time booking! I’d love tips on building a morning habit.",
     price: "₹1,500",
     respondIn: "22h",
     when: "Thu, Oct 8 · 4:00 – 4:30 PM",
@@ -41,7 +52,11 @@ export const requests: BookingRequest[] = [
     name: "Rohan Mehta",
     kind: "voice",
     duration: "15 min",
-    detail: "@rohan.lifts · Booked 2 calls before",
+    handle: "@rohan.lifts",
+    history: "Booked 2 calls before",
+    fanSince: "Jun 2026", // placeholder: not shown in the design
+    preview: "Quick fitness Q&A, following up on your last reel.",
+    message: "Quick fitness Q&A, following up on your last reel.",
     price: "₹800",
     respondIn: "40h",
     when: "Fri, Oct 9 · 11:00 – 11:15 AM",
