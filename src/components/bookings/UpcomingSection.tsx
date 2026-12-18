@@ -104,6 +104,15 @@ export function UpcomingSection({ state }: { state: CallState }) {
           </li>
         ))}
       </ul>
+      {/* The design shows no confirmation step for this yet, so it does nothing. */}
+      <div className="mt-11 flex justify-center">
+        <button
+          type="button"
+          className="h-[46px] cursor-pointer rounded-[10px] bg-[#e8494e] px-7 text-[15px] font-medium text-white hover:bg-[#d93d42]"
+        >
+          Cancel all upcoming calls
+        </button>
+      </div>
     </section>
   );
 }

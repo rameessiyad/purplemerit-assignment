@@ -6,6 +6,7 @@ import { Toast } from "@/components/ui/Toast";
 import { requests, type BookingRequest, type CallKind } from "@/lib/mockBookings";
 import { DeclineDialog } from "./DeclineDialog";
 import { RequestDetailsDrawer } from "./RequestDetailsDrawer";
+import { useRequests } from "./RequestsState";
 import { Avatar, SectionLabel } from "./parts";
 
 export function KindIcon({ kind, size = 13 }: { kind: CallKind; size?: number }) {
@@ -84,6 +85,7 @@ function RequestCard({ r, notice, selected, onView, onDecline }: CardProps) {
             type="button"
             className="flex h-[33px] cursor-pointer items-center gap-2 rounded-[8px] bg-[#18181b] px-[17px] text-[14px] font-semibold text-white hover:bg-black"
           >
+            <Check size={14} strokeWidth={2} />
             Accept
           </button>
         </div>
@@ -93,7 +95,7 @@ function RequestCard({ r, notice, selected, onView, onDecline }: CardProps) {
 }
 
 export function RequestsSection({ overlapNotice }: { overlapNotice?: boolean }) {
-  const [declined, setDeclined] = useState<string[]>([]);
+  const { declined, setDeclined } = useRequests();
   const [viewingId, setViewingId] = useState<string | null>(null);
   const [decliningId, setDecliningId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ id: string } | null>(null);

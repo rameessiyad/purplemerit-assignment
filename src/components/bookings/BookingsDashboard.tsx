@@ -8,7 +8,9 @@ import {
 } from "lucide-react";
 import { stats, type CallState } from "@/lib/mockBookings";
 import { NextCallCard } from "./NextCallCard";
+import { RequestsProvider } from "./RequestsState";
 import { RequestsSection } from "./RequestsSection";
+import { SummaryTiles } from "./SummaryTiles";
 import { UpcomingSection } from "./UpcomingSection";
 
 function StatCard({ label, value, delta }: { label: string; value: string; delta: string }) {
@@ -78,6 +80,7 @@ export function BookingsDashboard({ state }: { state: CallState }) {
 
       <hr className="mt-6 border-[#ececee]" />
 
+      <RequestsProvider>
       <div className="mt-[32px] grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="order-2 min-w-0 lg:order-none">
           <div className="flex justify-end">
@@ -93,10 +96,12 @@ export function BookingsDashboard({ state }: { state: CallState }) {
           <UpcomingSection state={state} />
         </div>
         <div className="order-1 flex flex-col gap-4 lg:order-none">
+          <SummaryTiles />
           <NextCallCard state={state} />
           <AiAgentCard />
         </div>
       </div>
+      </RequestsProvider>
     </div>
   );
 }

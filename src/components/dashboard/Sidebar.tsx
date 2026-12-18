@@ -25,7 +25,7 @@ const groups: { label: string; items: Item[] }[] = [
   {
     label: "Overview",
     items: [
-      { label: "Home", icon: House },
+      { label: "Home", icon: House, href: "/home" },
       { label: "Bookings", icon: CalendarDays, href: "/bookings" },
       { label: "Messages", icon: MessageCircleMore },
       { label: "Analytics", icon: ChartColumn },

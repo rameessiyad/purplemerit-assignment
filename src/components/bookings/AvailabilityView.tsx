@@ -24,6 +24,7 @@ import {
   type Range,
   type UnavailableEntry,
 } from "@/lib/availability";
+import { markBookingsSetUp } from "@/lib/bookingSetup";
 import { AddUnavailableDialog } from "./AddUnavailableDialog";
 import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
 import { WeeklyHours } from "./WeeklyHours";
@@ -190,6 +191,7 @@ export function AvailabilityView() {
   }, [status]);
 
   const commit = () => {
+    markBookingsSetUp();
     setSavedSnapshot({ days, entries });
     setDirty(false);
   };
