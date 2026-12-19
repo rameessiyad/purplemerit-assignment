@@ -50,7 +50,7 @@ export function WeeklyHours({
                 </span>
               </div>
 
-              <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+              <div className="flex min-w-[200px] flex-1 flex-col items-start gap-2 sm:min-w-0">
                 {day.enabled ? (
                   <>
                     <div className="flex flex-wrap items-center gap-2">
