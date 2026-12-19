@@ -8,7 +8,6 @@ export function isExistingAccount(email: string): boolean {
 
 // Mock credentials so the error states can be reached without a backend.
 export const MOCK_PASSWORD = "Creators@123"; // correct password for any existing account
-export const MOCK_OTP = "123456"; // correct verification code
 
 const TAKEN_USERNAMES = ["aanya", "admin", "creators"];
 

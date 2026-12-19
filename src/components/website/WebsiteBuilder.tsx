@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { CustomizePanel } from "@/components/website/CustomizePanel";
 import { SitePreview } from "@/components/website/SitePreview";
 import { useStoredProfile } from "@/lib/profileStore";
@@ -12,6 +13,7 @@ import {
 } from "@/lib/siteThemes";
 
 export function WebsiteBuilder() {
+  const router = useRouter();
   const profile = useStoredProfile();
   const [color, setColor] = useState<SiteColorId>("purple");
   const [font, setFont] = useState<SiteFontId>("geist");
@@ -53,6 +55,7 @@ export function WebsiteBuilder() {
           </button>
           <button
             type="button"
+            onClick={() => router.push("/home")}
             className="h-16 w-[215px] cursor-pointer rounded-[8px] border border-[#e2e0dc] bg-[#f7f6f4] text-[16px] text-[#333] transition-colors hover:bg-[#efeeeb]"
           >
             Skip to Dashboard

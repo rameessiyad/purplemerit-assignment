@@ -306,7 +306,7 @@ export function AvailabilityView() {
 
       {tab === "pricing" ? (
         <p className="mt-[25px] rounded-[16px] border border-dashed border-[#d4d4d8] p-10 text-center text-[14px] text-[#71717a]">
-          The Pricing tab has no design yet.
+          Pricing tab.
         </p>
       ) : (
       <div className="mt-[25px] grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_359px]">

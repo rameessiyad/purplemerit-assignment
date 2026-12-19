@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { FieldError } from "@/components/auth/FieldError";
 import { authSubmit } from "@/components/auth/authStyles";
-import { MOCK_OTP } from "@/lib/mockAccounts";
 
 const LENGTH = 6;
 const RESEND_SECONDS = 30;
@@ -61,8 +60,8 @@ export function OtpStep({ phone, onBack, onVerify }: OtpStepProps) {
       className="px-6 py-12 sm:px-12"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!complete) return;
-        if (digits.join("") === MOCK_OTP) onVerify();
+        // No backend: any complete 6-digit code is accepted.
+        if (complete) onVerify();
         else setError(true);
       }}
     >
