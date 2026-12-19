@@ -254,7 +254,7 @@ export function AvailabilityView() {
             Set when people can book you, and what your calls cost.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             className="flex h-[38px] cursor-pointer items-center gap-2 rounded-[10px] border border-[#e4e4e7] bg-white px-4 text-[14px]"
@@ -309,7 +309,7 @@ export function AvailabilityView() {
           The Pricing tab has no design yet.
         </p>
       ) : (
-      <div className="mt-[25px] grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_359px]">
+      <div className="mt-[25px] grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_359px]">
         <WeeklyHours days={days} onToggle={toggle} onAddRange={addRange} onCopy={copyHours} />
         <div className="flex flex-col gap-4">
           <UnavailableDays

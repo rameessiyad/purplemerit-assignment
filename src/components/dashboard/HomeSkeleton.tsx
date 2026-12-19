@@ -30,12 +30,12 @@ export function HomeSkeleton() {
         Good afternoon, Aanya
       </h1>
       <p className="mt-[14px] text-[15px] text-[#666]">Here’s what’s happening with your page today.</p>
-      <div className="mt-[24px] grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-[24px] grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
           <SkeletonStat key={i} />
         ))}
       </div>
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
         <SkeletonPanel />
         <SkeletonPanel />
       </div>

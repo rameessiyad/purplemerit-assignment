@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useNavigationGuard } from "./NavigationGuard";
@@ -13,6 +14,7 @@ import {
   Handshake,
   House,
   Images,
+  Menu,
   MessageCircleMore,
   Wallet,
   Zap,
@@ -51,7 +53,7 @@ const groups: { label: string; items: Item[] }[] = [
 const itemClass =
   "flex h-[44px] w-full items-center gap-2 rounded-[8px] border px-3 text-left text-[15px] text-[#2b2b33]";
 
-function NavItem({ item, active }: { item: Item; active: boolean }) {
+function NavItem({ item, active, onNavigate }: { item: Item; active: boolean; onNavigate: () => void }) {
   const Icon = item.icon;
   const guard = useNavigationGuard();
   const cls = `${itemClass} ${
@@ -72,7 +74,10 @@ function NavItem({ item, active }: { item: Item; active: boolean }) {
   return item.href ? (
     <Link
       href={item.href}
-      onClick={(e) => guard.intercept(e, item.href!)}
+      onClick={(e) => {
+        onNavigate();
+        guard.intercept(e, item.href!);
+      }}
       className={cls}
       aria-current={active ? "page" : undefined}>
       {content}
@@ -86,9 +91,43 @@ function NavItem({ item, active }: { item: Item; active: boolean }) {
 
 export function Sidebar() {
   const pathname = usePathname();
+  // Below lg the sidebar is an off-canvas drawer opened from a top bar.
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-[270px] shrink-0 flex-col border-r border-[#e2e2e6] bg-[#f7f7fa] px-6 pb-6 pt-6 lg:flex">
+    <>
+    <div className="fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-3 border-b border-[#e2e2e6] bg-[#f7f7fa] px-4 lg:hidden">
+      <button
+        type="button"
+        aria-label="Open menu"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-[8px] text-[#2b2b33] hover:bg-white"
+      >
+        <Menu size={20} strokeWidth={1.6} />
+      </button>
+      <span className="h-6 w-6 rounded-[6px] bg-[#1b1b20]" />
+      <span className="text-[16px] font-semibold tracking-[-0.01em] text-[#1b1b20]">Creators.app</span>
+    </div>
+    {open && (
+      <div
+        className="fixed inset-0 z-40 bg-black/30 lg:hidden"
+        onClick={() => setOpen(false)}
+        aria-hidden="true"
+      />
+    )}
+    <aside
+      className={`fixed inset-y-0 left-0 z-50 flex h-screen w-[270px] shrink-0 flex-col overflow-y-auto border-r border-[#e2e2e6] bg-[#f7f7fa] px-6 pb-6 pt-6 transition-transform lg:sticky lg:top-0 lg:z-auto lg:translate-x-0 lg:overflow-visible lg:transition-none ${
+        open ? "translate-x-0" : "-translate-x-full"
+      }`}
+    >
       <div className="flex items-center gap-2 px-0.5">
         <span className="h-6 w-6 rounded-[6px] bg-[#1b1b20]" />
         <span className="text-[16px] font-semibold tracking-[-0.01em] text-[#1b1b20]">
@@ -118,6 +157,7 @@ export function Sidebar() {
                   key={item.label}
                   item={item}
                   active={!!item.href && pathname.startsWith(item.href)}
+                  onNavigate={() => setOpen(false)}
                 />
               ))}
             </div>
@@ -144,5 +184,6 @@ export function Sidebar() {
         </span>
       </button>
     </aside>
+    </>
   );
 }

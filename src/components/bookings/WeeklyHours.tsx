@@ -53,7 +53,7 @@ export function WeeklyHours({
               <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
                 {day.enabled ? (
                   <>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {day.ranges.map((r) => (
                         <button key={r.s} type="button" className={`${chip} cursor-pointer`}>
                           {fmtRange(r)}

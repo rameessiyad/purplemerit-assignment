@@ -13,7 +13,7 @@ export function Navbar() {
     <header className="h-16 w-full bg-[#f4f4f4]">
       <div className="flex h-full items-center px-6">
         {/* Logo placeholder */}
-        <Link href="/" aria-label="Home" className="block h-6 w-[110px] shrink-0 bg-[#bdbdbd]" />
+        <Link href="/" aria-label="Home" className="block h-6 w-[80px] shrink-0 bg-[#bdbdbd] sm:w-[110px]" />
 
         <nav aria-label="Primary" className="ml-8 hidden items-center gap-8 md:flex lg:ml-[281px]">
           {navItems.map((item) => (

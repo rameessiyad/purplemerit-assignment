@@ -117,7 +117,12 @@ export function OtpStep({ phone, onBack, onVerify }: OtpStepProps) {
         ) : (
           <button
             type="button"
-            onClick={() => setSecondsLeft(RESEND_SECONDS)}
+            onClick={() => {
+              setSecondsLeft(RESEND_SECONDS);
+              setDigits(Array(LENGTH).fill(""));
+              setError(false);
+              focusAt(0);
+            }}
             className="cursor-pointer text-[#111] underline-offset-2 hover:underline"
           >
             Resend

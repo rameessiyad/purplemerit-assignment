@@ -71,7 +71,14 @@ export function SignInModal({ onClose }: { onClose: () => void }) {
         mode={step}
         email={email}
         onBack={() => setStep("email")}
-        onSubmit={step === "signup" ? () => setStep("profile") : onClose}
+        onSubmit={
+          step === "signup"
+            ? () => setStep("profile")
+            : () => {
+                onClose();
+                router.push("/home");
+              }
+        }
         onForgotPassword={() => setStep("forgot")}
       />
     )}
